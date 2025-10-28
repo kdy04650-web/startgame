@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>별똥별 잡기 게임 🌠</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: linear-gradient(to top, #020024, #090979, #00d4ff);
+    font-family: 'Press Start 2P', cursive;
+    color: #fff;
+  }
+
+  #game {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .star {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background: yellow;
+    border-radius: 50%;
+    box-shadow: 0 0 6px 2px white;
+    image-rendering: pixelated;
+    cursor: pointer;
+    animation: fall 3s linear forwards;
+  }
+
+  @keyframes fall {
+    0% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(100vh);
+      opacity: 0;
+    }
+  }
+
+  #scoreBoard, #timer {
+    position: absolute;
+    top: 10px;
+    font-size: 12px;
+    text-shadow: 1px 1px 2px #000;
+  }
+
+  #scoreBoard {
+    left: 10px;
+  }
+
+  #timer {
+    right: 10px;
+  }
+
+  #wish {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 16px;
+    color: #fff;
+    text-shadow: 0 0 10px #fff;
+    display: none;
+    animation: fade 1s ease;
+  }
+
+  @keyframes fade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  #gameOver {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: none;
+    background: rgba(0,0,0,0.6);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  #gameOver p {
+    margin: 0 0 10px 0;
+  }
+
+  button {
+    font-family: inherit;
+    background: #ffcc00;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #ffe680;
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="scoreBoard">점수: <span id="score">0</span></div>
+  <div id="timer">남은 시간: <span id="time">20</span>s</div>
+  <div id="wish">Make a wish! 🌟</div>
+  <div id="gameOver">
+    <p>게임 종료! 당신의 점수는 <span id="finalScore"></span>점 🎉</p>
+    <button onclick="startGame()">다시하기</button>
+  </div>
+</div>
+
+<script>
+  const game = document.getElementById('game');
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const wishEl = document.getElementById('wish');
+  const gameOverEl = document.getElementById('gameOver');
+  const finalScoreEl = document.getElementById('finalScore');
+
+  let score = 0;
+  let time = 20;
+  let timer;
+  let starInterval;
+  let playing = false;
+
+  function createStar() {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const x = Math.random() * (window.innerWidth - 20);
+    star.style.left = x + 'px';
+    star.style.top = '-20px';
+
+    star.addEventListener('click', () => {
+      if (!playing) return;
+      score++;
+      scoreEl.textContent = score;
+      showWish();
+      star.remove();
+    });
+
+    game.appendChild(star);
+
+    setTimeout(() => {
+      if (game.contains(star)) star.remove();
+    }, 3000);
+  }
+
+  function showWish() {
+    wishEl.style.display = 'block';
+    setTimeout(() => {
+      wishEl.style.display = 'none';
+    }, 600);
+  }
+
+  function startGame() {
+    score = 0;
+    time = 20;
+    scoreEl.textContent = score;
+    timeEl.textContent = time;
+    gameOverEl.style.display = 'none';
+    playing = true;
+
+    timer = setInterval(() => {
+      time--;
+      timeEl.textContent = time;
+      if (time <= 0) endGame();
+    }, 1000);
+
+    starInterval = setInterval(createStar, 500);
+  }
+
+  function endGame() {
+    playing = false;
+    clearInterval(timer);
+    clearInterval(starInterval);
+    document.querySelectorAll('.star').forEach(s => s.remove());
+    finalScoreEl.textContent = score;
+    gameOverEl.style.display = 'block';
+  }
+
+  startGame();
+</script>
+</body>
+</html>
